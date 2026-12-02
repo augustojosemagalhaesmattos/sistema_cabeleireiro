@@ -128,7 +128,7 @@ formulario.addEventListener("submit", async function(event) {
         `Agendamento confirmado para ${novoAgendamento.data} às ${novoAgendamento.horario}!`;
 
     // Abrir WhatsApp do cabeleireiro
-    const telefoneCabeleireiro = "5531935057785";
+    const telefoneCabeleireiro = "5532988859917";
 
     const textoWhatsApp = `
 Novo agendamento!
