@@ -10,6 +10,12 @@ const listaAgendamentos = document.getElementById('listaAgendamentos');
 const mensagemAgendamentos = document.getElementById('mensagemAgendamentos');
 const btnSair = document.getElementById('btnSair');
 
+const filtroData = document.getElementById('filtroData');
+const btnHoje = document.getElementById('btnHoje');
+const btnTodos = document.getElementById('btnTodos');
+
+let todosAgendamentos = [];
+
 async function verificarAdministrador() {
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -40,6 +46,7 @@ async function carregarAgendamentos() {
     }
 
     listaAgendamentos.innerHTML = '';
+    todosAgendamentos = data;
 
    
 data.forEach(agendamento => {
@@ -105,6 +112,76 @@ data.forEach(agendamento => {
         data.length + ' agendamento(s) encontrado(s).';
 }
 
+function exibirAgendamentos(agendamentos) {
+
+    listaAgendamentos.innerHTML = '';
+    agendamentos.sort((a, b) =>
+    a.horario.localeCompare(b.horario)
+);
+
+    agendamentos.forEach(agendamento => {
+
+        const linha = document.createElement('tr');
+
+        const campos = [
+            agendamento.nome,
+            agendamento.telefone,
+            agendamento.servico,
+            agendamento.data,
+            agendamento.horario
+        ];
+
+        campos.forEach(valor => {
+            const celula = document.createElement('td');
+            celula.textContent = valor ?? '';
+            linha.appendChild(celula);
+        });
+
+        const celulaAcao = document.createElement('td');
+
+        const botaoCancelar = document.createElement('button');
+
+        botaoCancelar.textContent = 'Cancelar';
+        botaoCancelar.style.background = '#8b0000';
+        botaoCancelar.style.color = 'white';
+        botaoCancelar.style.padding = '8px 12px';
+        botaoCancelar.style.border = 'none';
+        botaoCancelar.style.borderRadius = '5px';
+
+        botaoCancelar.addEventListener('click', async () => {
+
+            const confirmar = confirm(
+                'Deseja realmente cancelar este agendamento?'
+            );
+
+            if (!confirmar) return;
+
+            const { error } = await supabase
+                .from('Agendamentos')
+                .delete()
+                .eq('id', agendamento.id);
+
+            if (error) {
+                console.error(error);
+                alert('Erro ao cancelar agendamento.');
+                return;
+            }
+
+            alert('Agendamento cancelado com sucesso!');
+
+            await carregarAgendamentos();
+        });
+
+        celulaAcao.appendChild(botaoCancelar);
+        linha.appendChild(celulaAcao);
+
+        listaAgendamentos.appendChild(linha);
+    });
+
+    mensagemAgendamentos.textContent =
+        agendamentos.length + ' agendamento(s) encontrado(s).';
+}
+
 formLogin.addEventListener('submit', async (event) => {
     event.preventDefault();
 
@@ -156,3 +233,50 @@ async function iniciarPainel() {
 }
 
 iniciarPainel();
+
+// Filtrar pela data selecionada
+filtroData.addEventListener('change', () => {
+
+    const dataSelecionada = filtroData.value;
+
+    if (!dataSelecionada) {
+        exibirAgendamentos(todosAgendamentos);
+        return;
+    }
+
+    const filtrados = todosAgendamentos.filter(agendamento =>
+        agendamento.data === dataSelecionada
+    );
+
+    exibirAgendamentos(filtrados);
+});
+
+
+// Mostrar somente os agendamentos de hoje
+btnHoje.addEventListener('click', () => {
+
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoje.getDate()).padStart(2, '0');
+
+    const dataHoje = `${ano}-${mes}-${dia}`;
+
+    filtroData.value = dataHoje;
+
+    const filtrados = todosAgendamentos.filter(agendamento =>
+        agendamento.data === dataHoje
+    );
+
+    exibirAgendamentos(filtrados);
+});
+
+
+// Mostrar todos os agendamentos
+btnTodos.addEventListener('click', () => {
+
+    filtroData.value = '';
+
+    exibirAgendamentos(todosAgendamentos);
+});
