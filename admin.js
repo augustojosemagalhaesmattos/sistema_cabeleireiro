@@ -1,4 +1,3 @@
-
 import { supabase } from './supabase.js';
 
 const formLogin = document.getElementById('formLogin');
