@@ -127,6 +127,26 @@ formulario.addEventListener("submit", async function(event) {
     mensagem.textContent =
         `Agendamento confirmado para ${novoAgendamento.data} às ${novoAgendamento.horario}!`;
 
+    // Abrir WhatsApp do cabeleireiro
+    const telefoneCabeleireiro = "5532988859917";
+
+    const textoWhatsApp = `
+Novo agendamento!
+
+Cliente: ${novoAgendamento.nome}
+Telefone: ${novoAgendamento.telefone}
+Serviço: ${novoAgendamento.servico}
+Data: ${novoAgendamento.data}
+Horário: ${novoAgendamento.horario}
+    `;
+
+    const mensagemWhatsApp = encodeURIComponent(textoWhatsApp);
+
+    const linkWhatsApp = `https://wa.me/${telefoneCabeleireiro}?text=${mensagemWhatsApp}`;
+
+    window.open(linkWhatsApp, "_blank");
+
+
     mensagem.style.color = "green";
 
     formulario.reset();
