@@ -1,0 +1,188 @@
+
+/* CONFIGURAÇÕES GERAIS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #111111;
+    color: #ffffff;
+}
+
+/* CABEÇALHO */
+.topo {
+    background: #080808;
+    text-align: center;
+    padding: 45px 20px;
+    border-bottom: 1px solid #b38b45;
+}
+
+.topo h1 {
+    font-size: 32px;
+    letter-spacing: 5px;
+    color: #d4af70;
+    margin-bottom: 12px;
+}
+
+.topo p {
+    color: #aaaaaa;
+    font-size: 14px;
+}
+
+/* CONTEÚDO PRINCIPAL */
+.container {
+    max-width: 550px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+/* CARTÃO DE AGENDAMENTO */
+.card {
+    background: #1c1c1c;
+    padding: 35px;
+    border-radius: 14px;
+    border: 1px solid #333333;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+}
+
+.card h2 {
+    color: #d4af70;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.subtitulo {
+    color: #999999;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* CAMPOS DO FORMULÁRIO */
+form label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 20px 0 9px;
+    color: #eeeeee;
+}
+
+form input,
+form select {
+    width: 100%;
+    padding: 14px;
+    background: #292929;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+form input:focus,
+form select:focus {
+    border-color: #d4af70;
+}
+
+/* CALENDÁRIO */
+form input[type="date"] {
+    color-scheme: dark;
+}
+
+/* HORÁRIOS */
+.horarios {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.horarios p {
+    grid-column: 1 / -1;
+    color: #999999;
+    font-size: 14px;
+}
+
+.horario {
+    padding: 13px 5px;
+    background: #292929;
+    border: 1px solid #d4af70;
+    border-radius: 8px;
+    color: #d4af70;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.horario:hover {
+    background: #d4af70;
+    color: #111111;
+}
+
+.horario.selecionado {
+    background: #d4af70;
+    color: #111111;
+}
+
+.horario:disabled {
+    background: #333333;
+    border-color: #444444;
+    color: #777777;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+/* BOTÃO DE CONFIRMAÇÃO */
+form button[type="submit"] {
+    width: 100%;
+    padding: 16px;
+    margin-top: 28px;
+    background: #d4af70;
+    color: #111111;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+form button[type="submit"]:hover {
+    background: #b38b45;
+    transform: translateY(-2px);
+}
+
+/* MENSAGENS */
+.mensagem {
+    margin-top: 20px;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* RODAPÉ */
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777777;
+    font-size: 13px;
+}
+
+/* RESPONSIVIDADE PARA CELULAR */
+@media (max-width: 480px) {
+    .container {
+        margin: 25px auto;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .horarios {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .topo h1 {
+        font-size: 26px;
+    }
+}

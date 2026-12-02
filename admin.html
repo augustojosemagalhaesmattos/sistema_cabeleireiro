@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo</title>
+
+    <style>
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #111111;
+            font-family: Arial, sans-serif;
+            color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        #areaLogin {
+            max-width: 420px;
+            margin: 60px auto;
+            padding: 35px;
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 14px;
+        }
+
+        #areaLogin h1 {
+            color: #d4af37;
+            font-size: 25px;
+        }
+
+        #areaLogin h2 {
+            margin-bottom: 25px;
+        }
+
+        #areaLogin input {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 16px;
+            background: #292929;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 7px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 7px;
+            padding: 12px 20px;
+            font-weight: bold;
+        }
+
+        #formLogin button {
+            width: 100%;
+            background: #d4af37;
+            color: #111;
+        }
+
+        #formLogin button:hover {
+            background: #e8c75a;
+        }
+
+        .painel {
+            display: none;
+            padding: 30px;
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 14px;
+        }
+
+        #areaAdmin h1 {
+            color: #d4af37;
+            margin-top: 0;
+        }
+
+        #btnSair {
+            background: #b83232;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        #btnSair:hover {
+            background: #922727;
+        }
+
+        #mensagemAgendamentos {
+            color: #bbb;
+            font-size: 14px;
+        }
+
+        .tabela-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 9px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #242424;
+        }
+
+        th {
+            background: #d4af37;
+            color: #111;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #383838;
+            color: #eee;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #303030;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .painel {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 10px;
+                font-size: 12px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div id="areaLogin">
+            <h1>Painel Administrativo</h1>
+            <h2>Login</h2>
+
+            <form id="formLogin">
+                <input type="email" id="email"
+                    placeholder="Seu e-mail" required>
+
+                <input type="password" id="senha"
+                    placeholder="Sua senha" required>
+
+                <button type="submit">Entrar</button>
+            </form>
+
+            <p id="mensagem"></p>
+        </div>
+
+        <section id="areaAdmin" class="painel">
+
+            <h1>Agendamentos</h1>
+
+            <button id="btnSair">Sair</button>
+
+            <p id="mensagemAgendamentos"></p>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Telefone</th>
+                            <th>Serviço</th>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaAgendamentos"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="admin.js"></script>
+
+</body>
+</html>

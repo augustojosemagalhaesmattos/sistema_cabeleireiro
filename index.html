@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento | Barbearia</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <header class="topo">
+        <h1>BARBEARIA</h1>
+        <p>Agende seu horário com facilidade</p>
+    </header>
+
+    <main class="container">
+
+        <section class="card">
+            <h2>Faça seu agendamento</h2>
+            <p class="subtitulo">Escolha o serviço, a data e o horário.</p>
+
+            <form id="formAgendamento">
+
+                <label for="servico">Escolha o serviço</label>
+                <select id="servico" required>
+                    <option value="">Selecione um serviço</option>
+                    <option value="Corte de cabelo">Corte de cabelo</option>
+                    <option value="Barba">Barba</option>
+                    <option value="Corte + Barba">Corte + Barba</option>
+                </select>
+
+                <label for="data">Escolha o dia</label>
+                <input type="date" id="data" required>
+
+                <label>Horários disponíveis</label>
+                <div id="horarios" class="horarios">
+                    <p>Selecione uma data para ver os horários.</p>
+                </div>
+
+                <input type="hidden" id="horarioSelecionado">
+
+                <label for="nome">Seu nome</label>
+                <input type="text" id="nome" placeholder="Digite seu nome" required>
+
+                <label for="telefone">Seu telefone</label>
+                <input type="tel" id="telefone" placeholder="(32) 99999-9999" required>
+
+                <button type="submit">Confirmar agendamento</button>
+
+            </form>
+
+            <div id="mensagem" class="mensagem"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Barbearia - Todos os direitos reservados.</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
