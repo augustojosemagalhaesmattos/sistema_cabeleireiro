@@ -1,345 +1,177 @@
 
 import { supabase } from './supabase.js';
 
-const formLogin = document.getElementById('formLogin');
-const mensagem = document.getElementById('mensagem');
+const dataInput = document.getElementById("data");
+const horariosDiv = document.getElementById("horarios");
+const horarioSelecionado = document.getElementById("horarioSelecionado");
+const formulario = document.getElementById("formAgendamento");
+const mensagem = document.getElementById("mensagem");
 
-const areaLogin = document.getElementById('areaLogin');
-const areaAdmin = document.getElementById('areaAdmin');
+const horariosDisponiveis = [
+    "09:00", "10:00", "11:00",
+    "12:00", "13:00", "14:00",
+    "15:00", "16:00", "17:00"
+];
 
-const listaAgendamentos = document.getElementById('listaAgendamentos');
-const mensagemAgendamentos = document.getElementById('mensagemAgendamentos');
+// Horários reservados nesta sessão
+let agendamentos = [];
 
-const btnSair = document.getElementById('btnSair');
-const filtroData = document.getElementById('filtroData');
-const botoesFiltro = document.querySelectorAll('.filtro');
+const hoje = new Date();
+dataInput.min = [
+    hoje.getFullYear(),
+    String(hoje.getMonth() + 1).padStart(2, "0"),
+    String(hoje.getDate()).padStart(2, "0")
+].join("-");
 
-let agendamentosCache = [];
-let filtroAtual = 'todos';
+dataInput.addEventListener("change", mostrarHorarios);
 
-// DATA LOCAL
+async function mostrarHorarios() {
+    const dataEscolhida = dataInput.value;
 
-function obterDataLocal(data = new Date()) {
-    const ano = data.getFullYear();
-    const mes = String(data.getMonth() + 1).padStart(2, '0');
-    const dia = String(data.getDate()).padStart(2, '0');
+    horariosDiv.innerHTML = "";
+    horarioSelecionado.value = "";
 
-    return `${ano}-${mes}-${dia}`;
-}
-
-// FORMATAR DATA PARA O BRASIL
-
-function formatarData(data) {
-    if (!data) return '';
-
-    const partes = data.split('-');
-
-    if (partes.length !== 3) return data;
-
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
-
-// VERIFICAR ADMINISTRADOR
-
-async function verificarAdministrador() {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) return false;
-
-    const { data, error } = await supabase.rpc('eh_administrador');
-
-    if (error || data !== true) {
-        await supabase.auth.signOut();
-        return false;
+    if (!dataEscolhida) {
+        horariosDiv.innerHTML = "<p>Selecione uma data.</p>";
+        return;
     }
 
-    return true;
-}
+    const diaSemana = new Date(
+        dataEscolhida + "T12:00:00"
+    ).getDay();
 
-// CARREGAR AGENDAMENTOS
+    if (diaSemana === 0) {
+        horariosDiv.innerHTML =
+            "<p>Não temos atendimento aos domingos.</p>";
+        return;
+    }
 
-async function carregarAgendamentos() {
-    mensagemAgendamentos.textContent = 'Carregando agendamentos...';
-
-    const { data, error } = await supabase
-        .from('Agendamentos')
-        .select('*')
-        .order('data', { ascending: true });
+    const { data: reservas, error } = await supabase.rpc(
+        "horarios_ocupados",
+        { p_data: dataEscolhida }
+    );
 
     if (error) {
         console.error(error);
-        mensagemAgendamentos.textContent = 'Erro ao carregar agendamentos.';
+        horariosDiv.innerHTML =
+            "<p>Erro ao carregar horários.</p>";
         return;
     }
 
-    agendamentosCache = data || [];
-
-    renderizarAgendamentos();
-}
-
-// APLICAR FILTROS
-
-function obterAgendamentosFiltrados() {
-    const hoje = obterDataLocal();
-
-    const amanhaData = new Date();
-    amanhaData.setDate(amanhaData.getDate() + 1);
-
-    const amanha = obterDataLocal(amanhaData);
-
-    if (filtroAtual === 'hoje') {
-        return agendamentosCache.filter(item => item.data === hoje);
-    }
-
-    if (filtroAtual === 'amanha') {
-        return agendamentosCache.filter(item => item.data === amanha);
-    }
-
-    if (filtroAtual === 'data') {
-        const dataEscolhida = filtroData.value;
-
-        return agendamentosCache.filter(
-            item => item.data === dataEscolhida
-        );
-    }
-
-    return agendamentosCache;
-}
-
-// MOSTRAR AGENDAMENTOS NA TABELA
-
-function renderizarAgendamentos() {
-    listaAgendamentos.innerHTML = '';
-
-    const agendamentos = obterAgendamentosFiltrados();
-
-    // Ordenar por data e horário
-
-    agendamentos.sort((a, b) => {
-        const comparacaoData = String(a.data || '').localeCompare(
-            String(b.data || '')
+    horariosDisponiveis.forEach(horario => {
+        const ocupado = reservas.some(a =>
+            a.horario.startsWith(horario)
         );
 
-        if (comparacaoData !== 0) {
-            return comparacaoData;
-        }
+        const botao = document.createElement("button");
 
-        return String(a.horario || '').localeCompare(
-            String(b.horario || '')
-        );
-    });
+        botao.type = "button";
+        botao.className = "horario";
+        botao.textContent = ocupado ? "Ocupado" : horario;
+        botao.disabled = ocupado;
 
-    if (agendamentos.length === 0) {
-        mensagemAgendamentos.textContent =
-            'Nenhum agendamento encontrado para este filtro.';
+        botao.addEventListener("click", () => {
+            document.querySelectorAll(".horario").forEach(b => {
+                b.classList.remove("selecionado");
+            });
 
-        return;
-    }
-
-    let dataAnterior = '';
-
-    agendamentos.forEach(agendamento => {
-
-        // SEPARAR POR DATA
-
-        if (agendamento.data !== dataAnterior) {
-            const linhaData = document.createElement('tr');
-            linhaData.classList.add('linha-data');
-
-            const celulaData = document.createElement('td');
-
-            celulaData.colSpan = 6;
-            celulaData.textContent =
-                formatarData(agendamento.data);
-
-            linhaData.appendChild(celulaData);
-            listaAgendamentos.appendChild(linhaData);
-
-            dataAnterior = agendamento.data;
-        }
-
-        const linha = document.createElement('tr');
-
-        const campos = [
-            agendamento.nome,
-            agendamento.telefone,
-            agendamento.servico,
-            formatarData(agendamento.data),
-            agendamento.horario
-        ];
-
-        campos.forEach(valor => {
-            const celula = document.createElement('td');
-
-            celula.textContent = valor ?? '';
-
-            linha.appendChild(celula);
+            botao.classList.add("selecionado");
+            horarioSelecionado.value = horario;
         });
 
-        // BOTÃO CANCELAR
-
-        const celulaAcao = document.createElement('td');
-
-        const botaoCancelar = document.createElement('button');
-
-        botaoCancelar.textContent = 'Cancelar';
-        botaoCancelar.classList.add('botao-cancelar');
-
-        botaoCancelar.addEventListener('click', async () => {
-
-            const confirmar = confirm(
-                'Deseja realmente cancelar este agendamento?'
-            );
-
-            if (!confirmar) return;
-
-            botaoCancelar.disabled = true;
-            botaoCancelar.textContent = 'Cancelando...';
-
-            const { error } = await supabase
-                .from('Agendamentos')
-                .delete()
-                .eq('id', agendamento.id);
-
-            if (error) {
-                console.error(error);
-
-                alert('Erro ao cancelar agendamento.');
-
-                botaoCancelar.disabled = false;
-                botaoCancelar.textContent = 'Cancelar';
-
-                return;
-            }
-
-            alert('Agendamento cancelado com sucesso!');
-
-            await carregarAgendamentos();
-        });
-
-        celulaAcao.appendChild(botaoCancelar);
-        linha.appendChild(celulaAcao);
-
-        listaAgendamentos.appendChild(linha);
+        horariosDiv.appendChild(botao);
     });
-
-    mensagemAgendamentos.textContent =
-        agendamentos.length + ' agendamento(s) encontrado(s).';
 }
 
-// CLIQUE NOS FILTROS
-
-botoesFiltro.forEach(botao => {
-
-    botao.addEventListener('click', () => {
-
-        filtroAtual = botao.dataset.filtro;
-
-        filtroData.value = '';
-
-        botoesFiltro.forEach(item => {
-            item.classList.remove('ativo');
-        });
-
-        botao.classList.add('ativo');
-
-        renderizarAgendamentos();
-    });
-
-});
-
-// ESCOLHER DATA ESPECÍFICA
-
-filtroData.addEventListener('change', () => {
-
-    if (filtroData.value) {
-        filtroAtual = 'data';
-
-        botoesFiltro.forEach(botao => {
-            botao.classList.remove('ativo');
-        });
-
-    } else {
-        filtroAtual = 'todos';
-
-        botoesFiltro.forEach(botao => {
-            botao.classList.toggle(
-                'ativo',
-                botao.dataset.filtro === 'todos'
-            );
-        });
-    }
-
-    renderizarAgendamentos();
-
-});
-
-// LOGIN
-
-formLogin.addEventListener('submit', async (event) => {
-
+// Enviar agendamento para o Supabase
+formulario.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const email = document.getElementById('email').value;
-    const senha = document.getElementById('senha').value;
+    const novoAgendamento = {
+        servico: document.getElementById("servico").value,
+        data: dataInput.value,
+        horario: horarioSelecionado.value,
+        nome: document.getElementById("nome").value.trim(),
+        telefone: document.getElementById("telefone").value.trim()
+    };
 
-    mensagem.textContent = 'Verificando acesso...';
+    if (!novoAgendamento.horario) {
+        mensagem.textContent = "Escolha um horário disponível.";
+        mensagem.style.color = "red";
+        return;
+    }
 
-    const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password: senha
-    });
+    mensagem.textContent = "Salvando agendamento...";
+    
+    const { error } = await supabase
+        .from("Agendamentos")
+        .insert([novoAgendamento]);
 
     if (error) {
-        mensagem.textContent = 'E-mail ou senha incorretos.';
-        console.error(error);
+        console.error("Erro ao salvar:", error);
+
+        if (error.code === "23505") {
+            mensagem.textContent =
+                "Esse horário já foi reservado. Escolha outro.";
+        } else {
+            mensagem.textContent =
+                "Não foi possível realizar o agendamento.";
+        }
+
+        mensagem.style.color = "red";
         return;
     }
 
-    const autorizado = await verificarAdministrador();
+    await mostrarHorarios();
 
-    if (!autorizado) {
-        mensagem.textContent =
-            'Você não tem permissão de administrador.';
+    mensagem.textContent =
+        `Agendamento confirmado para ${novoAgendamento.data} às ${novoAgendamento.horario}!`;
 
-        return;
-    }
+    // Abrir WhatsApp do cabeleireiro
+    const telefoneCabeleireiro = "5531935057785";
 
-    areaLogin.style.display = 'none';
-    areaAdmin.style.display = 'block';
+    const textoWhatsApp = `
+Novo agendamento!
 
-    await carregarAgendamentos();
+Cliente: ${novoAgendamento.nome}
+Telefone: ${novoAgendamento.telefone}
+Serviço: ${novoAgendamento.servico}
+Data: ${novoAgendamento.data}
+Horário: ${novoAgendamento.horario}
+    `;
 
+    const mensagemWhatsApp = encodeURIComponent(textoWhatsApp);
+
+    const linkWhatsApp = `https://wa.me/${telefoneCabeleireiro}?text=${mensagemWhatsApp}`;
+
+    window.open(linkWhatsApp, "_blank");
+
+
+    mensagem.style.color = "green";
+
+    formulario.reset();
+    horarioSelecionado.value = "";
+    horariosDiv.innerHTML =
+        "<p>Selecione uma data para ver os horários.</p>";
 });
 
-// SAIR
+console.log("Sistema conectado ao Supabase!");
+// Atualização automática dos horários
+supabase
+    .channel('atualizacao-agendamentos')
+    .on(
+        'postgres_changes',
+        {
+            event: '*',
+            schema: 'public',
+            table: 'Agendamentos'
+        },
+        () => {
+            console.log("Agendamentos atualizados!");
 
-btnSair.addEventListener('click', async () => {
-
-    await supabase.auth.signOut();
-
-    areaAdmin.style.display = 'none';
-    areaLogin.style.display = 'block';
-
-    mensagem.textContent = 'Você saiu da sua conta.';
-
-});
-
-// INICIAR PAINEL
-
-async function iniciarPainel() {
-
-    const autorizado = await verificarAdministrador();
-
-    if (autorizado) {
-
-        areaLogin.style.display = 'none';
-        areaAdmin.style.display = 'block';
-
-        await carregarAgendamentos();
-
-    }
-
-}
-
-iniciarPainel();
+            if (dataInput.value) {
+                mostrarHorarios();
+            }
+        }
+    )
+    .subscribe();

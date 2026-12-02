@@ -7,6 +7,7 @@
     <title>Painel Administrativo</title>
 
     <style>
+        
         * {
             box-sizing: border-box;
         }
@@ -99,38 +100,6 @@
             font-size: 14px;
         }
 
-        /* FILTROS */
-
-        .filtros {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 20px 0;
-        }
-
-        .filtro {
-            background: #292929;
-            color: white;
-            border: 1px solid #444;
-        }
-
-        .filtro:hover,
-        .filtro.ativo {
-            background: #d4af37;
-            color: #111;
-        }
-
-        #filtroData {
-            padding: 10px;
-            background: #292929;
-            color: white;
-            border: 1px solid #444;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-
-        /* TABELA */
-
         .tabela-container {
             width: 100%;
             overflow-x: auto;
@@ -163,28 +132,6 @@
             background: #303030;
         }
 
-        .linha-data td {
-            background: #333;
-            color: #d4af37;
-            font-weight: bold;
-            padding: 13px;
-        }
-
-        .botao-cancelar {
-            background: #8b0000;
-            color: white;
-            padding: 8px 12px;
-        }
-
-        .botao-cancelar:hover {
-            background: #b22222;
-        }
-
-        .botao-cancelar:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
         @media (max-width: 600px) {
             body {
                 padding: 20px 10px;
@@ -198,15 +145,8 @@
                 padding: 10px;
                 font-size: 12px;
             }
-
-            .filtros button {
-                padding: 10px 13px;
-            }
-
-            #filtroData {
-                width: 100%;
-            }
         }
+
     </style>
 </head>
 
@@ -237,28 +177,7 @@
 
             <button id="btnSair">Sair</button>
 
-            <div class="filtros">
-
-                <button class="filtro ativo" data-filtro="todos">
-                    Todos
-                </button>
-
-                <button class="filtro" data-filtro="hoje">
-                    Hoje
-                </button>
-
-                <button class="filtro" data-filtro="amanha">
-                    Amanhã
-                </button>
-
-                <input type="date" id="filtroData">
-
-            </div>
-
-            <p id="mensagemAgendamentos"></p>
-
-            <div class="tabela-container">
-
+            
                 <table>
                     <thead>
                         <tr>
@@ -273,7 +192,6 @@
 
                     <tbody id="listaAgendamentos"></tbody>
                 </table>
-
             </div>
 
         </section>
